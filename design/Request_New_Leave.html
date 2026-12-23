@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request New Leave</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="978f2c31bf366b2b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral-red': '#FF5D5E',
+        'coral-red-dark': '#E5484A',
+        'coral-red-text': '#CA4A4B',
+        'coral-red-tint': '#FFEDEB',
+        'campus-teal': '#008290',
+        'campus-teal-dark': '#006874',
+        'pending': '#B95C12',
+        'pending-bg': '#FFEDE5',
+        'approve': '#1D873B',
+        'approve-bg': '#E8F5EC',
+        'error': '#BA1A1A',
+        'light-primary': '#B4262E',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F4F5F7',
+        'light-surface-card': '#FFFFFF',
+        'light-on-surface': '#2D3135',
+        'light-on-surface-muted': '#5B5F64',
+        'light-on-surface-subtle': '#73777D',
+        'light-outline': '#DFE3E8',
+        'dark-primary': '#FF8985',
+        'dark-on-primary': '#410006',
+        'dark-error': '#CF6161',
+        'dark-surface': '#181C20',
+        'dark-surface-card': '#22272C',
+        'dark-on-surface': '#EEF1F7',
+        'dark-on-surface-muted': '#C3C7CC',
+        'dark-on-surface-subtle': '#8D9196',
+        'dark-outline': '#43474C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-card': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.03em', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.04em', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.03em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-light-surface relative flex flex-col">
+
+    <!-- Coral-Red Top Header -->
+    <header class="sticky top-0 z-20 bg-coral-red overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none select-none overflow-hidden opacity-15 text-light-on-primary" aria-hidden="true">
+        <span class="material-symbols-outlined absolute -top-2 left-8 text-[28px] -rotate-12">confirmation_number</span>
+        <span class="material-symbols-outlined absolute top-3 left-28 text-[24px] rotate-12">menu_book</span>
+        <span class="material-symbols-outlined absolute -top-1 right-28 text-[26px] -rotate-12">badge</span>
+        <span class="material-symbols-outlined absolute top-4 right-8 text-[24px] rotate-12">event_note</span>
+      </div>
+
+      <div class="relative flex items-center justify-between px-gutter-md pt-gutter-lg pb-gutter-md">
+        <!-- COMPONENT: button-icon-header -->
+        <button data-component-id="button-icon-header" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to leave history" class="text-light-on-primary w-10 h-10 rounded-full inline-flex items-center justify-center hover:bg-coral-red-dark transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary tracking-wider">NEW LEAVE</h1>
+
+        <div class="w-10 h-10" aria-hidden="true"></div>
+      </div>
+
+      <!-- Pass Type Tab Switcher -->
+      <!-- COMPONENT: tabs-horizontal -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="relative w-full">
+        <div role="tablist" aria-label="Request Type" class="grid grid-cols-2 bg-light-surface-card shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+          <button role="tab" id="tab-type-leave" aria-selected="true" tabindex="0" class="py-gutter-md px-gutter-sm text-center font-label text-label-lg text-coral-red-text border-b-2 border-coral-red transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">LEAVE PASS</span>
+          </button>
+          <button role="tab" id="tab-type-gate" aria-selected="false" tabindex="-1" class="py-gutter-md px-gutter-sm text-center font-label text-label-lg text-light-on-surface border-b-2 border-transparent hover:text-coral-red-text transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">GATE PASS</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Form Content -->
+    <main class="flex-1 px-gutter-md pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-md">
+
+      <!-- Confirmation Banner (shown after submit) -->
+      <div id="submit-banner" hidden class="bg-approve-bg rounded-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm shadow-[0_2px_6px_rgba(0,0,0,0.05)]">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-approve text-[20px]" aria-hidden="true">check_circle</span>
+          <span id="submit-banner-text" class="font-body text-body-sm text-approve" data-design-text-token="body-sm">Leave request submitted as PENDING.</span>
+        </div>
+      </div>
+
+      <!-- Form Card -->
+      <form id="leave-request-form" class="bg-light-surface-card rounded-md p-gutter-lg shadow-[0_2px_6px_rgba(0,0,0,0.07)] flex flex-col gap-gutter-lg">
+        <!-- Quick Reason Chips -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">REASON FOR REQUEST</span>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <button type="button" data-reason="Coaching Class" class="reason-chip px-gutter-md py-gutter-xs rounded-full border border-coral-red bg-coral-red-tint font-label text-label-sm text-light-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Coaching Class</span>
+            </button>
+            <button type="button" data-reason="Going to Home" class="reason-chip px-gutter-md py-gutter-xs rounded-full border border-light-outline bg-light-surface-card font-label text-label-sm text-light-on-surface-muted hover:border-coral-red transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Going to Home</span>
+            </button>
+            <button type="button" data-reason="Medical Visit" class="reason-chip px-gutter-md py-gutter-xs rounded-full border border-light-outline bg-light-surface-card font-label text-label-sm text-light-on-surface-muted hover:border-coral-red transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Medical Visit</span>
+            </button>
+          </div>
+          <input id="reason-field" name="reason" type="text" required value="Coaching Class" placeholder="Enter leave or gate pass reason" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <!-- Date Range -->
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="from-date" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">FROM DATE</label>
+            <input id="from-date" name="fromDate" type="date" required value="2026-12-23" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="to-date" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">TO DATE</label>
+            <input id="to-date" name="toDate" type="date" required value="2026-12-28" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+
+        <!-- Destination / Address -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="destination-field" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">DESTINATION / PLACE</label>
+          <input id="destination-field" name="destination" type="text" required value="Sector 14 Coaching Center" placeholder="Where are you going?" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <!-- Parent / Guardian Contact -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="contact-field" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">GUARDIAN PHONE</label>
+          <input id="contact-field" name="contact" type="tel" required value="+91 98765 43210" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <!-- Remarks -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="notes-field" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">ADDITIONAL NOTES</label>
+          <textarea id="notes-field" name="notes" rows="2" placeholder="Optional details for hostel warden" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">Returning to hostel by 7:00 PM after evening test batch.</textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full bg-light-primary text-light-on-primary hover:bg-coral-red-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-gutter-lg py-gutter-md rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Submit Leave Request</span>
+        </button>
+      </form>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabLeave = document.getElementById('tab-type-leave');
+      const tabGate = document.getElementById('tab-type-gate');
+      const submitBtnLabel = document.querySelector('#leave-request-form button[type="submit"] span');
+      const reasonInput = document.getElementById('reason-field');
+      const chips = document.querySelectorAll('.reason-chip');
+      const form = document.getElementById('leave-request-form');
+      const banner = document.getElementById('submit-banner');
+      const bannerText = document.getElementById('submit-banner-text');
+
+      let activeType = 'LEAVE PASS';
+
+      function selectTab(active, inactive, label) {
+        active.setAttribute('aria-selected', 'true');
+        active.setAttribute('tabindex', '0');
+        active.classList.remove('text-light-on-surface', 'border-transparent');
+        active.classList.add('text-coral-red-text', 'border-coral-red');
+
+        inactive.setAttribute('aria-selected', 'false');
+        inactive.setAttribute('tabindex', '-1');
+        inactive.classList.remove('text-coral-red-text', 'border-coral-red');
+        inactive.classList.add('text-light-on-surface', 'border-transparent');
+
+        activeType = label;
+        submitBtnLabel.textContent = label === 'GATE PASS' ? 'Submit Gate Pass' : 'Submit Leave Request';
+      }
+
+      tabLeave.addEventListener('click', function () {
+        selectTab(tabLeave, tabGate, 'LEAVE PASS');
+      });
+
+      tabGate.addEventListener('click', function () {
+        selectTab(tabGate, tabLeave, 'GATE PASS');
+      });
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          reasonInput.value = chip.getAttribute('data-reason') || '';
+          chips.forEach(function (c) {
+            c.classList.remove('border-coral-red', 'bg-coral-red-tint', 'text-light-primary');
+            c.classList.add('border-light-outline', 'bg-light-surface-card', 'text-light-on-surface-muted');
+          });
+          chip.classList.remove('border-light-outline', 'bg-light-surface-card', 'text-light-on-surface-muted');
+          chip.classList.add('border-coral-red', 'bg-coral-red-tint', 'text-light-primary');
+        });
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        bannerText.textContent = activeType + ' for "' + reasonInput.value.trim() + '" submitted as PENDING.';
+        banner.hidden = false;
+      });
+    })();
+  </script>
+
+
+
+</body></html>

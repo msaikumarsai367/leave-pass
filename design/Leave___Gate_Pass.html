@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave &amp; Gate Pass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="978f2c31bf366b2b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'coral-red': '#FF5D5E',
+        'coral-red-dark': '#E5484A',
+        'coral-red-text': '#CA4A4B',
+        'coral-red-tint': '#FFEDEB',
+        'campus-teal': '#008290',
+        'campus-teal-dark': '#006874',
+        'pending': '#B95C12',
+        'pending-bg': '#FFEDE5',
+        'approve': '#1D873B',
+        'approve-bg': '#E8F5EC',
+        'error': '#BA1A1A',
+        'light-primary': '#B4262E',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F4F5F7',
+        'light-surface-card': '#FFFFFF',
+        'light-on-surface': '#2D3135',
+        'light-on-surface-muted': '#5B5F64',
+        'light-on-surface-subtle': '#73777D',
+        'light-outline': '#DFE3E8',
+        'dark-primary': '#FF8985',
+        'dark-on-primary': '#410006',
+        'dark-error': '#CF6161',
+        'dark-surface': '#181C20',
+        'dark-surface-card': '#22272C',
+        'dark-on-surface': '#EEF1F7',
+        'dark-on-surface-muted': '#C3C7CC',
+        'dark-on-surface-subtle': '#8D9196',
+        'dark-outline': '#43474C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-card': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.03em', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.04em', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.03em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-light-surface relative flex flex-col">
+
+    <!-- Coral-Red Top Header -->
+    <header class="sticky top-0 z-20 bg-coral-red overflow-hidden">
+      <!-- Subtle decorative campus icon pattern matching reference -->
+      <div class="absolute inset-0 pointer-events-none select-none overflow-hidden opacity-15 text-light-on-primary" aria-hidden="true">
+        <span class="material-symbols-outlined absolute -top-2 left-8 text-[28px] -rotate-12">confirmation_number</span>
+        <span class="material-symbols-outlined absolute top-3 left-28 text-[24px] rotate-12">menu_book</span>
+        <span class="material-symbols-outlined absolute -top-1 right-28 text-[26px] -rotate-12">badge</span>
+        <span class="material-symbols-outlined absolute top-4 right-8 text-[24px] rotate-12">event_note</span>
+        <span class="material-symbols-outlined absolute bottom-0 left-20 text-[22px] rotate-12">school</span>
+        <span class="material-symbols-outlined absolute bottom-0 right-20 text-[22px] -rotate-12">directions_bus</span>
+      </div>
+
+      <div class="relative flex items-center justify-between px-gutter-md pt-gutter-lg pb-gutter-md">
+        <!-- COMPONENT: button-icon-header -->
+        <button data-component-id="button-icon-header" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close leave screen" class="text-light-on-primary w-10 h-10 rounded-full inline-flex items-center justify-center hover:bg-coral-red-dark transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+        </button>
+
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary tracking-wider">LEAVE</h1>
+
+        <div class="w-10 h-10" aria-hidden="true"></div>
+      </div>
+
+      <!-- Two-Tab Switcher -->
+      <!-- COMPONENT: tabs-horizontal -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="relative w-full">
+        <div role="tablist" aria-label="Leave and Gate Pass History" class="grid grid-cols-2 bg-light-surface-card shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+          <button role="tab" id="tab-leave-history" aria-selected="true" aria-controls="panel-leave-history" tabindex="0" class="py-gutter-md px-gutter-sm text-center font-label text-label-lg text-coral-red-text border-b-2 border-coral-red transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">LEAVE HISTORY</span>
+          </button>
+          <button role="tab" id="tab-gate-pass-history" aria-selected="false" aria-controls="panel-gate-pass-history" tabindex="-1" class="py-gutter-md px-gutter-sm text-center font-label text-label-lg text-light-on-surface border-b-2 border-transparent hover:text-coral-red-text transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">GATE PASS HISTORY</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable History Content -->
+    <main class="flex-1 px-gutter-md pt-gutter-md pb-24">
+
+      <!-- Leave History Panel -->
+      <section role="tabpanel" id="panel-leave-history" aria-labelledby="tab-leave-history" tabindex="0" class="flex flex-col gap-gutter-card">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">23-12-2026 To 20-01-2027</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-approve shrink-0" data-design-text-token="label-md">APPROVE</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">17-12-2026 To 18-12-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-approve shrink-0" data-design-text-token="label-md">APPROVE</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">12-10-2026 To 16-11-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">12-10-2026 To 16-10-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Going to Home</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">20-08-2026 To 21-08-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">14-02-2026 To 15-02-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">23-12-2025 To 26-01-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Going to Home</h2>
+            <span class="font-label text-label-md text-approve shrink-0" data-design-text-token="label-md">APPROVE</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">07-10-2025 To 06-11-2025</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Coaching Class</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">18-08-2025 To 18-08-2025</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Gate Pass History Panel -->
+      <section role="tabpanel" id="panel-gate-pass-history" aria-labelledby="tab-gate-pass-history" tabindex="0" hidden class="flex flex-col gap-gutter-card">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Medical Store Visit</h2>
+            <span class="font-label text-label-md text-approve shrink-0" data-design-text-token="label-md">APPROVE</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">22-12-2026 To 22-12-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">City Market Errand</h2>
+            <span class="font-label text-label-md text-pending shrink-0" data-design-text-token="label-md">PENDING</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">20-12-2026 To 20-12-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Bank Work</h2>
+            <span class="font-label text-label-md text-approve shrink-0" data-design-text-token="label-md">APPROVE</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">14-12-2026 To 14-12-2026</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <h2 class="font-title text-title-md text-light-on-surface-muted" data-design-text-token="title-md">Evening Coaching</h2>
+            <span class="font-label text-label-md text-approve shrink-0" data-design-text-token="label-md">APPROVE</span>
+          </div>
+          <div class="flex justify-end">
+            <p class="font-body text-body-sm text-light-on-surface-subtle tabular-nums" data-design-text-token="body-sm">08-12-2026 To 08-12-2026</p>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (+) -->
+    <!-- COMPONENT: button-icon -->
+    <button id="fab-new-request" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Apply for leave or gate pass" class="fixed bottom-6 right-5 z-30 bg-coral-red text-light-on-primary hover:bg-coral-red-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary w-14 h-14 rounded-full shadow-[0_4px_12px_rgba(255,93,94,0.35)] inline-flex items-center justify-center transition-transform duration-state-change ease-state-change">
+      <span class="material-symbols-outlined text-[28px]" aria-hidden="true">add</span>
+    </button>
+
+    <!-- Apply Leave / Gate Pass Modal Sheet -->
+    <div id="apply-modal" hidden role="dialog" aria-modal="true" aria-labelledby="apply-modal-title" class="fixed inset-0 z-40 flex items-end justify-center bg-dark-surface/40">
+      <div class="w-full max-w-md bg-light-surface-card rounded-t-xl p-gutter-lg shadow-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 id="apply-modal-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">New Leave / Gate Pass</h2>
+          <button id="close-apply-modal" type="button" aria-label="Close form" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-muted hover:bg-light-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form id="apply-form" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-md border border-light-outline cursor-pointer">
+              <input type="radio" name="passType" value="leave" checked class="text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Leave</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm p-gutter-sm rounded-md border border-light-outline cursor-pointer">
+              <input type="radio" name="passType" value="gatepass" class="text-light-primary focus:ring-light-primary">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Gate Pass</span>
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="reason-input" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Reason</label>
+            <input id="reason-input" name="reason" type="text" required placeholder="e.g. Coaching Class, Going to Home" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="from-date" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">From Date</label>
+              <input id="from-date" name="fromDate" type="date" required value="2026-12-23" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="to-date" class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">To Date</label>
+              <input id="to-date" name="toDate" type="date" required value="2026-12-25" class="w-full rounded-md border border-light-outline bg-light-surface-card px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full bg-light-primary text-light-on-primary hover:bg-coral-red-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-gutter-lg py-gutter-md rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Submit Request</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabLeave = document.getElementById('tab-leave-history');
+      const tabGate = document.getElementById('tab-gate-pass-history');
+      const panelLeave = document.getElementById('panel-leave-history');
+      const panelGate = document.getElementById('panel-gate-pass-history');
+
+      function activateTab(activeTab, inactiveTab, activePanel, inactivePanel) {
+        activeTab.setAttribute('aria-selected', 'true');
+        activeTab.setAttribute('tabindex', '0');
+        activeTab.classList.remove('text-light-on-surface', 'border-transparent');
+        activeTab.classList.add('text-coral-red-text', 'border-coral-red');
+
+        inactiveTab.setAttribute('aria-selected', 'false');
+        inactiveTab.setAttribute('tabindex', '-1');
+        inactiveTab.classList.remove('text-coral-red-text', 'border-coral-red');
+        inactiveTab.classList.add('text-light-on-surface', 'border-transparent');
+
+        activePanel.hidden = false;
+        inactivePanel.hidden = true;
+      }
+
+      tabLeave.addEventListener('click', function () {
+        activateTab(tabLeave, tabGate, panelLeave, panelGate);
+      });
+
+      tabGate.addEventListener('click', function () {
+        activateTab(tabGate, tabLeave, panelGate, panelLeave);
+      });
+
+      const fab = document.getElementById('fab-new-request');
+      const modal = document.getElementById('apply-modal');
+      const closeModal = document.getElementById('close-apply-modal');
+      const form = document.getElementById('apply-form');
+
+      fab.addEventListener('click', function () {
+        modal.hidden = false;
+      });
+
+      closeModal.addEventListener('click', function () {
+        modal.hidden = true;
+      });
+
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.hidden = true;
+      });
+
+      function formatDisplayDate(iso) {
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return parts[2] + '-' + parts[1] + '-' + parts[0];
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const type = formData.get('passType');
+        const reason = String(formData.get('reason') || '').trim();
+        const fromDate = formatDisplayDate(String(formData.get('fromDate') || ''));
+        const toDate = formatDisplayDate(String(formData.get('toDate') || ''));
+        if (!reason) return;
+
+        const card = document.createElement('article');
+        card.setAttribute('data-component-id', 'card-elevated');
+        card.setAttribute('data-component-type', 'card');
+        card.setAttribute('data-component-variant', 'elevated');
+        card.className = 'bg-light-surface-card rounded-md px-gutter-lg py-gutter-md shadow-[0_2px_6px_rgba(0,0,0,0.07)] w-full flex flex-col gap-gutter-sm';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-start justify-between gap-gutter-md';
+
+        const titleEl = document.createElement('h2');
+        titleEl.className = 'font-title text-title-md text-light-on-surface-muted';
+        titleEl.setAttribute('data-design-text-token', 'title-md');
+        titleEl.textContent = reason;
+
+        const statusEl = document.createElement('span');
+        statusEl.className = 'font-label text-label-md text-pending shrink-0';
+        statusEl.setAttribute('data-design-text-token', 'label-md');
+        statusEl.textContent = 'PENDING';
+
+        topRow.appendChild(titleEl);
+        topRow.appendChild(statusEl);
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'flex justify-end';
+
+        const dateEl = document.createElement('p');
+        dateEl.className = 'font-body text-body-sm text-light-on-surface-subtle tabular-nums';
+        dateEl.setAttribute('data-design-text-token', 'body-sm');
+        dateEl.textContent = fromDate + ' To ' + toDate;
+
+        bottomRow.appendChild(dateEl);
+        card.appendChild(topRow);
+        card.appendChild(bottomRow);
+
+        if (type === 'gatepass') {
+          panelGate.prepend(card);
+          activateTab(tabGate, tabLeave, panelGate, panelLeave);
+        } else {
+          panelLeave.prepend(card);
+          activateTab(tabLeave, tabGate, panelLeave, panelGate);
+        }
+
+        form.reset();
+        modal.hidden = true;
+      });
+    })();
+  </script>
+
+
+
+</body></html>

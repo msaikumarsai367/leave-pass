@@ -1,0 +1,6 @@
+{
+  "name": "Leave & Gate Pass",
+  "description": "Campus leave requests, gate pass history, and manager approval workflow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

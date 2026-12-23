@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "PassRequest": {
+      "title": "PassRequest",
+      "description": "Summary record for a student campus leave or gate pass request (non-PII fields).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document identifier matching the Firestore document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the requester."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the student requesting the pass."
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\- ]*$",
+          "description": "Optional campus roll number or student code."
+        },
+        "hostelOrMeta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Hostel room or pass context shown in approval queue."
+        },
+        "passType": {
+          "type": "string",
+          "enum": ["LEAVE", "GATE_PASS"],
+          "description": "Whether the request is a leave pass or short gate pass."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Primary reason for the leave or gate pass."
+        },
+        "fromDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Start date in YYYY-MM-DD format."
+        },
+        "toDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "End date in YYYY-MM-DD format."
+        },
+        "fromTime": {
+          "type": "string",
+          "pattern": "^(\\d{2}:\\d{2})?$",
+          "maxLength": 5,
+          "description": "Optional start time in HH:MM 24-hour format for gate passes."
+        },
+        "toTime": {
+          "type": "string",
+          "pattern": "^(\\d{2}:\\d{2})?$",
+          "maxLength": 5,
+          "description": "Optional end time in HH:MM 24-hour format for gate passes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVE", "REJECTED"],
+          "description": "Approval workflow state."
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the manager who reviewed the request, empty when pending."
+        },
+        "reviewedByName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display name of the manager who reviewed the request."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "studentName",
+        "studentId",
+        "hostelOrMeta",
+        "passType",
+        "reason",
+        "fromDate",
+        "toDate",
+        "status",
+        "reviewedByUid",
+        "reviewedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PassRequestDetails": {
+      "title": "PassRequestDetails",
+      "description": "Private details and contact PII isolated from summary request records.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the requester, matching the parent request."
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Destination place or address."
+        },
+        "guardianPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^[+0-9\\-() ]+$",
+          "description": "Parent or guardian emergency phone number."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional remarks for the hostel warden or manager."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when details were recorded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when details were last updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "destination",
+        "guardianPhone",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-privileged campus profile metadata for an authenticated student or manager.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User full name."
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\- ]+$",
+          "description": "Campus roll number or staff code."
+        },
+        "hostel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Assigned hostel block and room."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "studentId",
+        "hostel",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PassRequest" },
+      "description": "Campus leave and gate pass request summaries. Readable by owner or verified admin."
+    },
+    "/requests/{requestId}/private/details": {
+      "schema": { "$ref": "#/entities/PassRequestDetails" },
+      "description": "Isolated PII sub-document holding destination, guardianPhone, and notes. Readable only by parent owner or verified admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User campus profile metadata. No privileged role fields allowed."
+    },
+    "/admins/{adminUid}": {
+      "schema": "string",
+      "description": "Server-managed administrator lookup registry. Client writes forbidden."
+    }
+  }
+}
