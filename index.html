@@ -19,9 +19,42 @@
     <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   </head>
-  <body>
+  <body class="bg-[#F4F5F7]">
     <div id="root"></div>
+    <script>
+      (function () {
+        function showBootError(message) {
+          var root = document.getElementById('root');
+          if (!root || root.children.length > 0) return;
+          var box = document.createElement('div');
+          box.setAttribute('style', 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#F4F5F7;font-family:system-ui,sans-serif;color:#2D3135;');
+          var card = document.createElement('div');
+          card.setAttribute('style', 'max-width:440px;width:100%;background:#fff;border-radius:8px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);');
+          var title = document.createElement('h1');
+          title.textContent = 'App failed to start';
+          title.setAttribute('style', 'margin:0 0 8px;font-size:18px;font-weight:700;color:#B4262E;');
+          var body = document.createElement('p');
+          body.textContent = message;
+          body.setAttribute('style', 'margin:0;font-size:13px;line-height:1.5;word-break:break-word;color:#5B5F64;');
+          card.appendChild(title);
+          card.appendChild(body);
+          box.appendChild(card);
+          root.appendChild(box);
+        }
+        window.addEventListener('error', function (e) {
+          var target = e && e.target;
+          if (target && target !== window && (target.src || target.href)) {
+            showBootError('Failed to load resource: ' + (target.src || target.href));
+            return;
+          }
+          showBootError(e && e.message ? e.message : 'Unexpected script loading error.');
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unexpected startup error.';
+          showBootError(reason);
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
