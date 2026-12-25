@@ -84,6 +84,17 @@ export function CoralHeader({
           >
             <button
               type="button"
+              onClick={() => onNavigate('dashboard')}
+              className={`whitespace-nowrap shrink-0 font-label text-label-sm py-1 border-b-2 transition-colors duration-120 ${
+                activeScreen === 'dashboard'
+                  ? 'text-light-on-primary border-light-on-primary'
+                  : 'text-light-on-primary/85 border-transparent hover:text-light-on-primary hover:border-light-on-primary/60'
+              }`}
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('leave')}
               className={`whitespace-nowrap shrink-0 font-label text-label-sm py-1 border-b-2 transition-colors duration-120 ${
                 activeScreen === 'leave'

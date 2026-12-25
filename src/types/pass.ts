@@ -9,7 +9,28 @@ export enum PassStatus {
   REJECTED = 'REJECTED',
 }
 
-export type AppScreen = 'leave' | 'new' | 'approvals';
+export type AppScreen = 'dashboard' | 'profile' | 'leave' | 'new' | 'approvals';
+
+export const STUDENT_PROFILE = {
+  name: 'MADASU SAI KUMAR',
+  shortSem: 'Sem 3, CSE-AI&DS',
+  userId: '140155',
+  enrollmentNo: '92500110295',
+  semester: '3',
+  labBatch: '1A',
+  stream:
+    'COMPUTER SCIENCE AND ENGINEERING IN ARTIFICIAL INTELLIGENCE & DATA SCIENCE',
+  email: 'saikumar.madasu140155@marwadiuniversity.ac.in',
+  mentorName: 'DR. POONAM VINODBHAI BHADJA',
+  upcomingHoliday: 'CHRISTMAS 25-12-2026',
+  attendancePercent: 73,
+  cgpa: '8.36',
+  sgpa: '8.1',
+  backlog: '0',
+  avatarUrl: './assets/student-avatar.jpg',
+  teacherAvatarUrl: './assets/teacher-avatar.jpg',
+  bannerUrl: './assets/dashboard-banner.jpg',
+} as const;
 
 export interface PassRequest {
   id: string;

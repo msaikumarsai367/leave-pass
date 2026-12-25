@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CoralHeader } from './components/CoralHeader';
+import { DashboardScreen } from './components/DashboardScreen';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LeaveHistoryScreen } from './components/LeaveHistoryScreen';
 import {
   ManagerApprovalScreen,
   type ApprovalTab,
 } from './components/ManagerApprovalScreen';
+import { ProfileScreen } from './components/ProfileScreen';
 import { RequestDetailDrawer } from './components/RequestDetailDrawer';
 import { RequestLeaveScreen } from './components/RequestLeaveScreen';
 import {
@@ -51,7 +53,7 @@ function TabButton({
 }
 
 function LeaveGatePassApp() {
-  const [screen, setScreen] = useState<AppScreen>('leave');
+  const [screen, setScreen] = useState<AppScreen>('dashboard');
   const [historyTab, setHistoryTab] = useState<PassType>(PassType.LEAVE);
   const [formPassType, setFormPassType] = useState<PassType>(PassType.LEAVE);
   const [approvalTab, setApprovalTab] = useState<ApprovalTab>('pending');
@@ -167,6 +169,9 @@ function LeaveGatePassApp() {
     showToast('ok', 'Loaded sample campus records.');
   };
 
+  const isCoralFlow =
+    screen === 'leave' || screen === 'new' || screen === 'approvals';
+
   const headerTitle =
     screen === 'new'
       ? 'NEW LEAVE'
@@ -175,11 +180,11 @@ function LeaveGatePassApp() {
         : 'LEAVE';
   const leftIcon = screen === 'new' ? 'arrow_back' : 'close';
   const leftLabel =
-    screen === 'leave' ? 'Open approvals queue' : 'Back to leave history';
+    screen === 'leave' ? 'Back to dashboard' : 'Back to leave history';
 
   const handleLeftClick = () => {
     if (screen === 'leave') {
-      setScreen('approvals');
+      setScreen('dashboard');
     } else {
       setScreen('leave');
     }
@@ -187,83 +192,8 @@ function LeaveGatePassApp() {
 
   return (
     <div className="min-h-svh w-full bg-light-surface flex flex-col">
-      <CoralHeader
-        title={headerTitle}
-        leftIcon={leftIcon}
-        leftLabel={leftLabel}
-        onLeftClick={handleLeftClick}
-        activeScreen={screen}
-        onNavigate={setScreen}
-        pendingCount={pendingCount}
-      >
-        <div className="relative w-full bg-light-surface-card rounded-[4px] shadow-[0_2px_6px_rgba(0,0,0,0.08)] overflow-hidden">
-          {screen === 'leave' && (
-            <div
-              role="tablist"
-              aria-label="Leave and Gate Pass History"
-              className="grid grid-cols-2"
-            >
-              <TabButton
-                active={historyTab === PassType.LEAVE}
-                onClick={() => setHistoryTab(PassType.LEAVE)}
-              >
-                LEAVE HISTORY
-              </TabButton>
-              <TabButton
-                active={historyTab === PassType.GATE_PASS}
-                onClick={() => setHistoryTab(PassType.GATE_PASS)}
-              >
-                GATE PASS HISTORY
-              </TabButton>
-            </div>
-          )}
-
-          {screen === 'new' && (
-            <div
-              role="tablist"
-              aria-label="Request Type"
-              className="grid grid-cols-2"
-            >
-              <TabButton
-                active={formPassType === PassType.LEAVE}
-                onClick={() => setFormPassType(PassType.LEAVE)}
-              >
-                LEAVE PASS
-              </TabButton>
-              <TabButton
-                active={formPassType === PassType.GATE_PASS}
-                onClick={() => setFormPassType(PassType.GATE_PASS)}
-              >
-                GATE PASS
-              </TabButton>
-            </div>
-          )}
-
-          {screen === 'approvals' && (
-            <div
-              role="tablist"
-              aria-label="Approval queues"
-              className="grid grid-cols-2"
-            >
-              <TabButton
-                active={approvalTab === 'pending'}
-                onClick={() => setApprovalTab('pending')}
-              >
-                PENDING (<span className="tabular-nums">{pendingCount}</span>)
-              </TabButton>
-              <TabButton
-                active={approvalTab === 'reviewed'}
-                onClick={() => setApprovalTab('reviewed')}
-              >
-                REVIEWED
-              </TabButton>
-            </div>
-          )}
-        </div>
-      </CoralHeader>
-
       {toast && (
-        <div className="fixed top-[calc(env(safe-area-inset-top)+128px)] md:top-24 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-md pointer-events-none">
+        <div className="fixed top-[calc(env(safe-area-inset-top)+72px)] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-md pointer-events-none">
           <button
             type="button"
             role="status"
@@ -280,98 +210,221 @@ function LeaveGatePassApp() {
         </div>
       )}
 
-      {screen === 'leave' ? (
-        <LeaveHistoryScreen
-          requests={requests}
-          activeTab={historyTab}
-          onSelectRequest={setSelectedRequest}
-          onOpenNew={() => {
-            setFormPassType(historyTab);
-            setScreen('new');
+      {screen === 'dashboard' && (
+        <DashboardScreen
+          pendingCount={pendingCount}
+          onOpenProfile={() => setScreen('profile')}
+          onNavigate={setScreen}
+          onOpenGatePass={() => {
+            setHistoryTab(PassType.GATE_PASS);
+            setScreen('leave');
           }}
-          onSeedSamples={handleSeedSamples}
-        />
-      ) : screen === 'new' ? (
-        <RequestLeaveScreen
-          key={profile?.displayName ?? 'default'}
-          activeType={formPassType}
-          defaultProfile={profile}
-          onSubmit={handleCreateSubmit}
-        />
-      ) : (
-        <ManagerApprovalScreen
-          requests={requests}
-          activeTab={approvalTab}
-          onReview={handleReview}
-          onSelectRequest={setSelectedRequest}
         />
       )}
 
-      {/* Compact Mobile Bottom Navigation Bar with Safe Area */}
-      <nav
-        aria-label="Screen navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 transform-gpu bg-light-surface-card border-t border-light-outline grid grid-cols-3 h-[calc(58px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]"
-      >
-        <button
-          type="button"
-          onClick={() => setScreen('leave')}
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
-            screen === 'leave'
-              ? 'text-coral-red-text'
-              : 'text-light-on-surface-subtle'
-          }`}
-        >
-          <span
-            className="material-symbols-outlined text-[21px]"
-            aria-hidden="true"
-          >
-            history
-          </span>
-          <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
-            Leave
-          </span>
-        </button>
+      {screen === 'profile' && (
+        <ProfileScreen
+          onClose={() => setScreen('dashboard')}
+          onLogout={() => {
+            setScreen('dashboard');
+            showToast('ok', 'Returned to dashboard.');
+          }}
+        />
+      )}
 
-        <button
-          type="button"
-          onClick={() => setScreen('new')}
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
-            screen === 'new'
-              ? 'text-coral-red-text'
-              : 'text-light-on-surface-subtle'
-          }`}
-        >
-          <span
-            className="material-symbols-outlined text-[21px]"
-            aria-hidden="true"
+      {isCoralFlow && (
+        <>
+          <CoralHeader
+            title={headerTitle}
+            leftIcon={leftIcon}
+            leftLabel={leftLabel}
+            onLeftClick={handleLeftClick}
+            activeScreen={screen}
+            onNavigate={setScreen}
+            pendingCount={pendingCount}
           >
-            add_circle
-          </span>
-          <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
-            New Pass
-          </span>
-        </button>
+            <div className="relative w-full bg-light-surface-card rounded-[4px] shadow-[0_2px_6px_rgba(0,0,0,0.08)] overflow-hidden">
+              {screen === 'leave' && (
+                <div
+                  role="tablist"
+                  aria-label="Leave and Gate Pass History"
+                  className="grid grid-cols-2"
+                >
+                  <TabButton
+                    active={historyTab === PassType.LEAVE}
+                    onClick={() => setHistoryTab(PassType.LEAVE)}
+                  >
+                    LEAVE HISTORY
+                  </TabButton>
+                  <TabButton
+                    active={historyTab === PassType.GATE_PASS}
+                    onClick={() => setHistoryTab(PassType.GATE_PASS)}
+                  >
+                    GATE PASS HISTORY
+                  </TabButton>
+                </div>
+              )}
 
-        <button
-          type="button"
-          onClick={() => setScreen('approvals')}
-          className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
-            screen === 'approvals'
-              ? 'text-coral-red-text'
-              : 'text-light-on-surface-subtle'
-          }`}
+              {screen === 'new' && (
+                <div
+                  role="tablist"
+                  aria-label="Request Type"
+                  className="grid grid-cols-2"
+                >
+                  <TabButton
+                    active={formPassType === PassType.LEAVE}
+                    onClick={() => setFormPassType(PassType.LEAVE)}
+                  >
+                    LEAVE PASS
+                  </TabButton>
+                  <TabButton
+                    active={formPassType === PassType.GATE_PASS}
+                    onClick={() => setFormPassType(PassType.GATE_PASS)}
+                  >
+                    GATE PASS
+                  </TabButton>
+                </div>
+              )}
+
+              {screen === 'approvals' && (
+                <div
+                  role="tablist"
+                  aria-label="Approval queues"
+                  className="grid grid-cols-2"
+                >
+                  <TabButton
+                    active={approvalTab === 'pending'}
+                    onClick={() => setApprovalTab('pending')}
+                  >
+                    PENDING (<span className="tabular-nums">{pendingCount}</span>)
+                  </TabButton>
+                  <TabButton
+                    active={approvalTab === 'reviewed'}
+                    onClick={() => setApprovalTab('reviewed')}
+                  >
+                    REVIEWED
+                  </TabButton>
+                </div>
+              )}
+            </div>
+          </CoralHeader>
+
+          {screen === 'leave' ? (
+            <LeaveHistoryScreen
+              requests={requests}
+              activeTab={historyTab}
+              onSelectRequest={setSelectedRequest}
+              onOpenNew={() => {
+                setFormPassType(historyTab);
+                setScreen('new');
+              }}
+              onSeedSamples={handleSeedSamples}
+            />
+          ) : screen === 'new' ? (
+            <RequestLeaveScreen
+              key={profile?.displayName ?? 'default'}
+              activeType={formPassType}
+              defaultProfile={profile}
+              onSubmit={handleCreateSubmit}
+            />
+          ) : (
+            <ManagerApprovalScreen
+              requests={requests}
+              activeTab={approvalTab}
+              onReview={handleReview}
+              onSelectRequest={setSelectedRequest}
+            />
+          )}
+        </>
+      )}
+
+      {/* Compact Mobile Bottom Navigation Bar (hidden on full-screen Profile) */}
+      {screen !== 'profile' && (
+        <nav
+          aria-label="Screen navigation"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-30 transform-gpu bg-light-surface-card border-t border-light-outline grid grid-cols-4 h-[calc(58px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]"
         >
-          <span
-            className="material-symbols-outlined text-[21px]"
-            aria-hidden="true"
+          <button
+            type="button"
+            onClick={() => setScreen('dashboard')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
+              screen === 'dashboard'
+                ? 'text-[#0095A3]'
+                : 'text-light-on-surface-subtle'
+            }`}
           >
-            verified_user
-          </span>
-          <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
-            Approvals ({pendingCount})
-          </span>
-        </button>
-      </nav>
+            <span
+              className="material-symbols-outlined text-[21px]"
+              aria-hidden="true"
+            >
+              home
+            </span>
+            <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
+              Home
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setScreen('leave')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
+              screen === 'leave'
+                ? 'text-coral-red-text'
+                : 'text-light-on-surface-subtle'
+            }`}
+          >
+            <span
+              className="material-symbols-outlined text-[21px]"
+              aria-hidden="true"
+            >
+              history
+            </span>
+            <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
+              Leave
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setScreen('new')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
+              screen === 'new'
+                ? 'text-coral-red-text'
+                : 'text-light-on-surface-subtle'
+            }`}
+          >
+            <span
+              className="material-symbols-outlined text-[21px]"
+              aria-hidden="true"
+            >
+              add_circle
+            </span>
+            <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
+              New Pass
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setScreen('approvals')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-120 ${
+              screen === 'approvals'
+                ? 'text-coral-red-text'
+                : 'text-light-on-surface-subtle'
+            }`}
+          >
+            <span
+              className="material-symbols-outlined text-[21px]"
+              aria-hidden="true"
+            >
+              verified_user
+            </span>
+            <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
+              Approvals ({pendingCount})
+            </span>
+          </button>
+        </nav>
+      )}
 
       <RequestDetailDrawer
         request={selectedRequest}

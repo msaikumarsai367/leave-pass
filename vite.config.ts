@@ -22,10 +22,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: './',
-          name: 'Leave & Gate Pass',
-          short_name: 'Leave Pass',
+          name: 'MU MSK',
+          short_name: 'MU MSK',
           description:
-            'Campus leave requests, gate pass history, and manager approval workflow.',
+            'MU MSK campus dashboard, profile, leave requests, and gate pass history.',
           theme_color: '#FF5D5E',
           background_color: '#F4F5F7',
           display: 'standalone',
@@ -54,7 +54,8 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}'],
+          globIgnores: ['**/assets/aistudio/**'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

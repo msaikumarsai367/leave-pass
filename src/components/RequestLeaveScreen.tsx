@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   PassType,
   QUICK_REASONS,
+  STUDENT_PROFILE,
   VALIDATION,
   type NewPassFormValues,
   type UserProfile,
@@ -31,7 +32,7 @@ export function RequestLeaveScreen({
     'Returning to hostel by 7:00 PM after evening test batch.'
   );
   const [studentName, setStudentName] = useState(
-    defaultProfile?.displayName || 'Aarav Sharma'
+    defaultProfile?.displayName || STUDENT_PROFILE.name
   );
   const [studentId, setStudentId] = useState(defaultProfile?.studentId || '');
   const [hostelOrMeta, setHostelOrMeta] = useState(

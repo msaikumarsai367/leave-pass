@@ -32,7 +32,7 @@ export const PWAInstallButton: React.FC = () => {
         type="button"
         onClick={handleClick}
         aria-label="Install mobile app"
-        title="Install Leave Pass on your phone"
+        title="Install MU MSK on your phone"
         className="min-h-[38px] px-2.5 sm:px-3 rounded-md bg-light-on-primary text-coral-red-text hover:bg-coral-red-tint font-label text-label-sm whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary"
       >
         <span
@@ -63,7 +63,7 @@ export const PWAInstallButton: React.FC = () => {
               <div className="flex items-center gap-3">
                 <img
                   src="./pwa-192x192.png"
-                  alt="Leave Pass icon"
+                  alt="MU MSK icon"
                   className="w-11 h-11 rounded-xl shrink-0"
                 />
                 <div>
@@ -71,7 +71,7 @@ export const PWAInstallButton: React.FC = () => {
                     id="pwa-guide-title"
                     className="font-headline text-headline-md text-light-on-surface"
                   >
-                    Install Leave Pass
+                    Install MU MSK
                   </h2>
                   <p className="font-body text-body-sm text-light-on-surface-subtle">
                     Add to your home screen for offline access
@@ -105,7 +105,7 @@ export const PWAInstallButton: React.FC = () => {
                   Scroll down and tap <strong className="text-light-on-surface">Add to Home Screen</strong>.
                 </li>
                 <li>
-                  Tap <strong className="text-light-on-surface">Add</strong> to launch Leave Pass like a native app.
+                  Tap <strong className="text-light-on-surface">Add</strong> to launch MU MSK like a native app.
                 </li>
               </ol>
             ) : (
