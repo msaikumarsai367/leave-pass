@@ -93,15 +93,23 @@
 }
 
 @layer base {
-  html,
-  body {
+  html {
     background-color: #F4F5F7;
     color: #2D3135;
     font-family: "Instrument Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    background-color: #F4F5F7;
+    color: #2D3135;
+    font-family: "Instrument Sans", sans-serif;
+    min-height: 100%;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 

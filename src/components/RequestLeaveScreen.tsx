@@ -6,26 +6,23 @@ import {
   type NewPassFormValues,
   type UserProfile,
 } from '../types/pass';
-import { validateNewPassForm } from '../services/passService';
+import { getTodayIso, validatePassForm } from '../services/localPassStore';
 
 interface RequestLeaveScreenProps {
   activeType: PassType;
   defaultProfile: UserProfile | null;
-  defaultName: string;
-  submitting: boolean;
-  onSubmit: (values: NewPassFormValues) => Promise<void>;
+  onSubmit: (values: NewPassFormValues) => void;
 }
 
 export function RequestLeaveScreen({
   activeType,
   defaultProfile,
-  defaultName,
-  submitting,
   onSubmit,
 }: RequestLeaveScreenProps) {
+  const todayIso = getTodayIso();
   const [reason, setReason] = useState('Coaching Class');
-  const [fromDate, setFromDate] = useState('2026-12-23');
-  const [toDate, setToDate] = useState('2026-12-28');
+  const [fromDate, setFromDate] = useState(todayIso);
+  const [toDate, setToDate] = useState(todayIso);
   const [fromTime, setFromTime] = useState('13:44');
   const [toTime, setToTime] = useState('15:44');
   const [destination, setDestination] = useState('Sector 14 Coaching Center');
@@ -34,7 +31,7 @@ export function RequestLeaveScreen({
     'Returning to hostel by 7:00 PM after evening test batch.'
   );
   const [studentName, setStudentName] = useState(
-    defaultProfile?.displayName || defaultName || 'Aarav Sharma'
+    defaultProfile?.displayName || 'Aarav Sharma'
   );
   const [studentId, setStudentId] = useState(defaultProfile?.studentId || '');
   const [hostelOrMeta, setHostelOrMeta] = useState(
@@ -56,7 +53,7 @@ export function RequestLeaveScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeType]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -75,14 +72,14 @@ export function RequestLeaveScreen({
       hostelOrMeta: hostelOrMeta.trim() || (activeType === PassType.GATE_PASS ? 'Gate Pass' : 'Hostel'),
     };
 
-    const validationErr = validateNewPassForm(payload);
+    const validationErr = validatePassForm(payload);
     if (validationErr) {
       setError(validationErr);
       return;
     }
 
     try {
-      await onSubmit(payload);
+      onSubmit(payload);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to submit request right now.'
@@ -370,14 +367,11 @@ export function RequestLeaveScreen({
 
         <button
           type="submit"
-          disabled={submitting}
-          className="w-full min-h-[48px] bg-light-primary text-light-on-primary hover:bg-coral-red-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-4 py-3 rounded-md font-label text-label-lg transition-colors duration-120 disabled:opacity-65"
+          className="w-full min-h-[48px] bg-light-primary text-light-on-primary hover:bg-coral-red-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary px-4 py-3 rounded-md font-label text-label-lg transition-colors duration-120"
         >
-          {submitting
-            ? 'Submitting...'
-            : activeType === PassType.GATE_PASS
-              ? 'Submit Gate Pass'
-              : 'Submit Leave Request'}
+          {activeType === PassType.GATE_PASS
+            ? 'Submit Gate Pass'
+            : 'Submit Leave Request'}
         </button>
       </form>
     </main>

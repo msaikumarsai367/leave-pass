@@ -1,70 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   formatDateRange,
   formatTime12Hour,
   PassStatus,
   PassType,
   type PassRequest,
-  type PassRequestDetails,
 } from '../types/pass';
-import { fetchRequestDetails } from '../services/passService';
 
 interface RequestDetailDrawerProps {
   request: PassRequest | null;
   onClose: () => void;
-  isSignedIn: boolean;
-  isAdmin: boolean;
-  currentUid: string | null;
-  onDelete: (id: string) => Promise<void>;
-  onReview: (id: string, status: PassStatus.APPROVE | PassStatus.REJECTED) => Promise<void>;
+  onDelete: (id: string) => void;
+  onReview: (id: string, status: PassStatus.APPROVE | PassStatus.REJECTED) => void;
 }
 
 export function RequestDetailDrawer({
   request,
   onClose,
-  isSignedIn,
-  isAdmin,
-  currentUid,
   onDelete,
   onReview,
 }: RequestDetailDrawerProps) {
-  const [details, setDetails] = useState<PassRequestDetails | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [actionBusy, setActionBusy] = useState(false);
-
-  useEffect(() => {
-    if (!request) {
-      setDetails(null);
-      return;
-    }
-    if (request.previewDetails) {
-      setDetails({
-        ownerUid: request.ownerUid,
-        ...request.previewDetails,
-      });
-      return;
-    }
-    if (!isSignedIn) {
-      setDetails(null);
-      return;
-    }
-    let active = true;
-    setLoading(true);
-    fetchRequestDetails(request.id)
-      .then((res) => {
-        if (active) setDetails(res);
-      })
-      .catch(() => {
-        if (active) setDetails(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [request, isSignedIn]);
-
   useEffect(() => {
     if (!request) return;
     const prevOverflow = document.body.style.overflow;
@@ -81,10 +36,8 @@ export function RequestDetailDrawer({
 
   if (!request) return null;
 
-  const isOwner = Boolean(currentUid && request.ownerUid === currentUid);
   const isPending = request.status === PassStatus.PENDING;
-  const canDelete = isSignedIn && isPending && (isOwner || isAdmin);
-  const canReview = isSignedIn && isAdmin && isPending;
+  const details = request.previewDetails;
 
   const statusColor =
     request.status === PassStatus.APPROVE
@@ -103,7 +56,7 @@ export function RequestDetailDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md bg-light-surface-card rounded-t-2xl md:rounded-xl px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] md:p-5 shadow-xl flex flex-col gap-4 max-h-[88dvh] overflow-y-auto overscroll-contain">
+      <div className="w-full max-w-md bg-light-surface-card rounded-t-2xl md:rounded-xl px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] md:p-5 shadow-xl flex flex-col gap-4 max-h-[88svh] overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] transform-gpu">
         <div
           className="w-10 h-1 rounded-full bg-light-outline mx-auto md:hidden shrink-0"
           aria-hidden="true"
@@ -164,11 +117,7 @@ export function RequestDetailDrawer({
             </div>
           )}
 
-          {loading ? (
-            <p className="font-body text-body-sm text-light-on-surface-subtle py-2">
-              Loading protected contact details...
-            </p>
-          ) : details ? (
+          {details && (
             <>
               <div className="flex items-start justify-between gap-3">
                 <dt className="font-label text-label-sm text-light-on-surface-subtle shrink-0">
@@ -197,7 +146,7 @@ export function RequestDetailDrawer({
                 </div>
               )}
             </>
-          ) : null}
+          )}
 
           {request.reviewedByName && (
             <div className="flex items-center justify-between gap-3 pt-2 border-t border-light-outline">
@@ -211,61 +160,41 @@ export function RequestDetailDrawer({
           )}
         </dl>
 
-        {canReview && (
+        {isPending && (
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-light-outline">
             <button
               type="button"
-              disabled={actionBusy}
-              onClick={async () => {
-                setActionBusy(true);
-                try {
-                  await onReview(request.id, PassStatus.REJECTED);
-                  onClose();
-                } finally {
-                  setActionBusy(false);
-                }
+              onClick={() => {
+                onReview(request.id, PassStatus.REJECTED);
+                onClose();
               }}
-              className="min-h-[44px] rounded-md border border-light-primary text-light-primary hover:bg-coral-red-tint font-label text-label-sm transition-colors duration-120 disabled:opacity-50"
+              className="min-h-[44px] rounded-md border border-light-primary text-light-primary hover:bg-coral-red-tint font-label text-label-sm transition-colors duration-120"
             >
               REJECT
             </button>
             <button
               type="button"
-              disabled={actionBusy}
-              onClick={async () => {
-                setActionBusy(true);
-                try {
-                  await onReview(request.id, PassStatus.APPROVE);
-                  onClose();
-                } finally {
-                  setActionBusy(false);
-                }
+              onClick={() => {
+                onReview(request.id, PassStatus.APPROVE);
+                onClose();
               }}
-              className="min-h-[44px] rounded-md bg-approve text-light-on-primary hover:opacity-90 font-label text-label-sm transition-opacity duration-120 disabled:opacity-50"
+              className="min-h-[44px] rounded-md bg-approve text-light-on-primary hover:opacity-90 font-label text-label-sm transition-opacity duration-120"
             >
               APPROVE
             </button>
           </div>
         )}
 
-        {canDelete && (
-          <button
-            type="button"
-            disabled={actionBusy}
-            onClick={async () => {
-              setActionBusy(true);
-              try {
-                await onDelete(request.id);
-                onClose();
-              } finally {
-                setActionBusy(false);
-              }
-            }}
-            className="w-full min-h-[44px] rounded-md border border-light-outline text-light-primary hover:bg-coral-red-tint font-label text-label-sm transition-colors duration-120 disabled:opacity-50"
-          >
-            {actionBusy ? 'Cancelling...' : 'Cancel Pending Request'}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            onDelete(request.id);
+            onClose();
+          }}
+          className="w-full min-h-[44px] rounded-md border border-light-outline text-light-primary hover:bg-coral-red-tint font-label text-label-sm transition-colors duration-120"
+        >
+          {isPending ? 'Cancel Pending Request' : 'Delete Request'}
+        </button>
       </div>
     </div>
   );

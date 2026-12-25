@@ -1,10 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from 'firebase/auth';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CoralHeader } from './components/CoralHeader';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LeaveHistoryScreen } from './components/LeaveHistoryScreen';
@@ -14,17 +8,12 @@ import {
 } from './components/ManagerApprovalScreen';
 import { RequestDetailDrawer } from './components/RequestDetailDrawer';
 import { RequestLeaveScreen } from './components/RequestLeaveScreen';
-import { auth, googleProvider } from './lib/firebase';
 import {
-  checkIsAdmin,
-  createPassRequest,
-  deletePendingRequest,
-  fetchUserProfile,
-  isBootstrappedAdmin,
-  loadSampleRecords,
-  reviewPassRequest,
-  subscribeRequests,
-} from './services/passService';
+  createLocalPassRequest,
+  loadStoredProfile,
+  loadStoredRequests,
+  saveStoredRequests,
+} from './services/localPassStore';
 import {
   PassStatus,
   PassType,
@@ -62,206 +51,131 @@ function TabButton({
 }
 
 function LeaveGatePassApp() {
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-
   const [screen, setScreen] = useState<AppScreen>('leave');
   const [historyTab, setHistoryTab] = useState<PassType>(PassType.LEAVE);
   const [formPassType, setFormPassType] = useState<PassType>(PassType.LEAVE);
   const [approvalTab, setApprovalTab] = useState<ApprovalTab>('pending');
 
-  const [firestoreRequests, setFirestoreRequests] = useState<PassRequest[]>([]);
-  const [dataLoading, setDataLoading] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<PassRequest | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [seeding, setSeeding] = useState(false);
-  const [toast, setToast] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
+  const [requests, setRequests] = useState<PassRequest[]>(() =>
+    loadStoredRequests()
+  );
+  const [profile, setProfile] = useState<UserProfile | null>(() =>
+    loadStoredProfile()
+  );
+  const [selectedRequest, setSelectedRequest] = useState<PassRequest | null>(
     null
   );
+  const [toast, setToast] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = (kind: 'ok' | 'error', text: string) => {
+  const dismissToast = () => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  };
+
+  const showToast = (
+    kind: 'ok' | 'error',
+    text: string,
+    durationMs = 3000
+  ) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast({ kind, text });
-    window.setTimeout(() => {
+    toastTimerRef.current = window.setTimeout(() => {
       setToast((prev) => (prev?.text === text ? null : prev));
-    }, 3600);
+      toastTimerRef.current = null;
+    }, durationMs);
   };
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      if (nextUser) {
-        setIsAdmin(isBootstrappedAdmin(nextUser));
-        const [adminResult, profileResult] = await Promise.all([
-          checkIsAdmin(nextUser),
-          fetchUserProfile(nextUser.uid).catch(() => null),
-        ]);
-        setIsAdmin(adminResult);
-        setUserProfile(profileResult);
-      } else {
-        setIsAdmin(false);
-        setUserProfile(null);
-        setFirestoreRequests([]);
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
       }
-      setAuthReady(true);
-    });
-    return unsub;
+    };
   }, []);
 
-  const uid = user?.uid ?? null;
-
   useEffect(() => {
-    if (!authReady || !uid) {
-      setDataLoading(false);
-      return;
-    }
-    setDataLoading(true);
-    const unsub = subscribeRequests(
-      uid,
-      isAdmin,
-      (items) => {
-        setFirestoreRequests(items);
-        setDataLoading(false);
-      },
-      (msg) => {
-        setDataLoading(false);
-        showToast('error', msg);
-      }
-    );
-    return unsub;
-  }, [authReady, uid, isAdmin]);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [screen, historyTab, approvalTab]);
 
-  const isPreviewMode = !user;
-  const requests = useMemo(
-    () => (isPreviewMode ? SAMPLE_PREVIEW_REQUESTS : firestoreRequests),
-    [isPreviewMode, firestoreRequests]
-  );
+  const persistRequests = (next: PassRequest[]) => {
+    const sorted = [...next].sort((a, b) => b.createdAtMs - a.createdAtMs);
+    setRequests(sorted);
+    saveStoredRequests(sorted);
+  };
 
   const pendingCount = useMemo(
     () => requests.filter((r) => r.status === PassStatus.PENDING).length,
     [requests]
   );
 
-  const handleSignIn = async () => {
-    setAuthLoading(true);
-    try {
-      await signInWithPopup(auth, googleProvider);
-      showToast('ok', 'Signed in with Google.');
-    } catch (err) {
-      const msg =
-        err instanceof Error && err.message.includes('popup-closed-by-user')
-          ? 'Sign-in was cancelled.'
-          : 'Could not complete Google Sign-In.';
-      showToast('error', msg);
-    } finally {
-      setAuthLoading(false);
-    }
+  const handleCreateSubmit = (values: NewPassFormValues) => {
+    const created = createLocalPassRequest(values);
+    persistRequests([created, ...requests]);
+    setProfile(loadStoredProfile());
+    setHistoryTab(values.passType);
+    setScreen('leave');
+    showToast(
+      'ok',
+      values.passType === PassType.GATE_PASS
+        ? 'Gate pass submitted.'
+        : 'Leave request submitted.'
+    );
   };
 
-  const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-      setSelectedRequest(null);
-      showToast('ok', 'Signed out.');
-    } catch {
-      showToast('error', 'Failed to sign out.');
-    }
-  };
-
-  const handleCreateSubmit = async (values: NewPassFormValues) => {
-    if (!user) {
-      await handleSignIn();
-      throw new Error('Please sign in with Google to submit your request.');
-    }
-    setSubmitting(true);
-    try {
-      await createPassRequest(values, user);
-      setHistoryTab(values.passType);
-      setScreen('leave');
-      showToast(
-        'ok',
-        values.passType === PassType.GATE_PASS
-          ? 'Gate pass submitted as PENDING.'
-          : 'Leave request submitted as PENDING.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleReview = async (
+  const handleReview = (
     requestId: string,
     status: PassStatus.APPROVE | PassStatus.REJECTED
   ) => {
-    if (!user) {
-      await handleSignIn();
-      return;
-    }
-    if (!isAdmin) {
-      showToast('error', 'Manager approval requires verified admin access.');
-      return;
-    }
-    setBusyId(requestId);
-    try {
-      await reviewPassRequest(requestId, status, user);
-      showToast(
-        'ok',
-        status === PassStatus.APPROVE
-          ? 'Request marked APPROVE.'
-          : 'Request marked REJECTED.'
-      );
-    } catch (err) {
-      showToast(
-        'error',
-        err instanceof Error ? err.message : 'Unable to update request status.'
-      );
-    } finally {
-      setBusyId(null);
-    }
+    const now = Date.now();
+    const updated = requests.map((item) =>
+      item.id === requestId
+        ? {
+            ...item,
+            status,
+            reviewedByUid: 'local-manager',
+            reviewedByName: 'Campus Warden',
+            updatedAtMs: now,
+          }
+        : item
+    );
+    persistRequests(updated);
+    showToast(
+      'ok',
+      status === PassStatus.APPROVE
+        ? 'Request marked APPROVE.'
+        : 'Request marked REJECTED.'
+    );
   };
 
-  const handleDelete = async (requestId: string) => {
-    if (!user) return;
-    setBusyId(requestId);
-    try {
-      await deletePendingRequest(requestId);
-      showToast('ok', 'Pending request cancelled.');
-    } catch (err) {
-      showToast(
-        'error',
-        err instanceof Error ? err.message : 'Could not cancel request.'
-      );
-    } finally {
-      setBusyId(null);
-    }
+  const handleDelete = (requestId: string) => {
+    const next = requests.filter((item) => item.id !== requestId);
+    persistRequests(next);
+    showToast('ok', 'Request deleted.');
   };
 
-  const handleSeedSamples = async () => {
-    if (!user) return;
-    setSeeding(true);
-    try {
-      const count = await loadSampleRecords(user, isAdmin);
-      showToast('ok', `Loaded ${count} sample campus requests.`);
-    } catch (err) {
-      showToast(
-        'error',
-        err instanceof Error ? err.message : 'Failed to load sample records.'
-      );
-    } finally {
-      setSeeding(false);
-    }
+  const handleSeedSamples = () => {
+    persistRequests(SAMPLE_PREVIEW_REQUESTS);
+    showToast('ok', 'Loaded sample campus records.');
   };
 
   const headerTitle =
-    screen === 'new' ? 'NEW LEAVE' : screen === 'approvals' ? 'APPROVALS' : 'LEAVE';
+    screen === 'new'
+      ? 'NEW LEAVE'
+      : screen === 'approvals'
+        ? 'APPROVALS'
+        : 'LEAVE';
   const leftIcon = screen === 'new' ? 'arrow_back' : 'close';
   const leftLabel =
-    screen === 'leave'
-      ? 'Open approvals queue'
-      : 'Back to leave history';
+    screen === 'leave' ? 'Open approvals queue' : 'Back to leave history';
 
   const handleLeftClick = () => {
     if (screen === 'leave') {
@@ -272,7 +186,7 @@ function LeaveGatePassApp() {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-light-surface flex flex-col">
+    <div className="min-h-svh w-full bg-light-surface flex flex-col">
       <CoralHeader
         title={headerTitle}
         leftIcon={leftIcon}
@@ -281,10 +195,6 @@ function LeaveGatePassApp() {
         activeScreen={screen}
         onNavigate={setScreen}
         pendingCount={pendingCount}
-        user={user}
-        authLoading={authLoading}
-        onSignIn={handleSignIn}
-        onSignOut={handleSignOut}
       >
         <div className="relative w-full bg-light-surface-card rounded-[4px] shadow-[0_2px_6px_rgba(0,0,0,0.08)] overflow-hidden">
           {screen === 'leave' && (
@@ -354,31 +264,23 @@ function LeaveGatePassApp() {
 
       {toast && (
         <div className="fixed top-[calc(env(safe-area-inset-top)+128px)] md:top-24 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-md pointer-events-none">
-          <div
+          <button
+            type="button"
             role="status"
-            className={`px-4 py-2.5 rounded-md shadow-lg font-body text-body-sm text-center ${
+            onClick={dismissToast}
+            title="Tap to dismiss"
+            className={`pointer-events-auto w-full px-4 py-2.5 rounded-md shadow-lg font-body text-body-sm text-center break-words cursor-pointer ${
               toast.kind === 'ok'
                 ? 'bg-approve text-light-on-primary'
                 : 'bg-light-primary text-light-on-primary'
             }`}
           >
             {toast.text}
-          </div>
+          </button>
         </div>
       )}
 
-      {dataLoading && !isPreviewMode ? (
-        <main className="flex-1 w-full max-w-5xl mx-auto px-3 md:px-6 pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="h-20 bg-light-surface-card rounded-md shadow-[0_2px_6px_rgba(0,0,0,0.05)] animate-pulse"
-              />
-            ))}
-          </div>
-        </main>
-      ) : screen === 'leave' ? (
+      {screen === 'leave' ? (
         <LeaveHistoryScreen
           requests={requests}
           activeTab={historyTab}
@@ -387,38 +289,28 @@ function LeaveGatePassApp() {
             setFormPassType(historyTab);
             setScreen('new');
           }}
-          isSignedIn={Boolean(user)}
-          isPreviewMode={isPreviewMode}
           onSeedSamples={handleSeedSamples}
-          seeding={seeding}
         />
       ) : screen === 'new' ? (
         <RequestLeaveScreen
-          key={`${user?.uid ?? 'guest'}-${userProfile?.studentId ?? ''}`}
+          key={profile?.displayName ?? 'default'}
           activeType={formPassType}
-          defaultProfile={userProfile}
-          defaultName={user?.displayName ?? ''}
-          submitting={submitting}
+          defaultProfile={profile}
           onSubmit={handleCreateSubmit}
         />
       ) : (
         <ManagerApprovalScreen
           requests={requests}
           activeTab={approvalTab}
-          isAdmin={isAdmin}
-          isSignedIn={Boolean(user)}
-          isPreviewMode={isPreviewMode}
-          busyId={busyId}
           onReview={handleReview}
           onSelectRequest={setSelectedRequest}
-          onSignIn={handleSignIn}
         />
       )}
 
       {/* Compact Mobile Bottom Navigation Bar with Safe Area */}
       <nav
         aria-label="Screen navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-card border-t border-light-outline grid grid-cols-3 h-[calc(58px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 transform-gpu bg-light-surface-card border-t border-light-outline grid grid-cols-3 h-[calc(58px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]"
       >
         <button
           type="button"
@@ -429,7 +321,10 @@ function LeaveGatePassApp() {
               : 'text-light-on-surface-subtle'
           }`}
         >
-          <span className="material-symbols-outlined text-[21px]" aria-hidden="true">
+          <span
+            className="material-symbols-outlined text-[21px]"
+            aria-hidden="true"
+          >
             history
           </span>
           <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
@@ -446,7 +341,10 @@ function LeaveGatePassApp() {
               : 'text-light-on-surface-subtle'
           }`}
         >
-          <span className="material-symbols-outlined text-[21px]" aria-hidden="true">
+          <span
+            className="material-symbols-outlined text-[21px]"
+            aria-hidden="true"
+          >
             add_circle
           </span>
           <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
@@ -463,7 +361,10 @@ function LeaveGatePassApp() {
               : 'text-light-on-surface-subtle'
           }`}
         >
-          <span className="material-symbols-outlined text-[21px]" aria-hidden="true">
+          <span
+            className="material-symbols-outlined text-[21px]"
+            aria-hidden="true"
+          >
             verified_user
           </span>
           <span className="font-label text-[10px] tracking-wide whitespace-nowrap">
@@ -475,9 +376,6 @@ function LeaveGatePassApp() {
       <RequestDetailDrawer
         request={selectedRequest}
         onClose={() => setSelectedRequest(null)}
-        isSignedIn={Boolean(user)}
-        isAdmin={isAdmin}
-        currentUid={uid}
         onDelete={handleDelete}
         onReview={handleReview}
       />

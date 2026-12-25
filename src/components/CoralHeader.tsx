@@ -1,6 +1,6 @@
 import React from 'react';
-import type { User } from 'firebase/auth';
 import type { AppScreen } from '../types/pass';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface CoralHeaderProps {
   title: string;
@@ -10,10 +10,6 @@ interface CoralHeaderProps {
   activeScreen: AppScreen;
   onNavigate: (screen: AppScreen) => void;
   pendingCount: number;
-  user: User | null;
-  authLoading: boolean;
-  onSignIn: () => void;
-  onSignOut: () => void;
   children?: React.ReactNode;
 }
 
@@ -25,10 +21,6 @@ export function CoralHeader({
   activeScreen,
   onNavigate,
   pendingCount,
-  user,
-  authLoading,
-  onSignIn,
-  onSignOut,
   children,
 }: CoralHeaderProps) {
   const iconLayout = [
@@ -43,7 +35,7 @@ export function CoralHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-20 bg-light-surface">
+    <header className="sticky top-0 z-20 bg-light-surface transform-gpu">
       {/* Coral-red banner with overlapping bottom white tab card */}
       <div className="relative bg-coral-red overflow-hidden pb-6 md:pb-7">
         <div
@@ -125,32 +117,9 @@ export function CoralHeader({
             </button>
           </nav>
 
-          {/* Right Auth Action */}
-          <div className="flex items-center gap-2 shrink-0">
-            {user ? (
-              <button
-                type="button"
-                onClick={onSignOut}
-                title={`Signed in as ${user.email ?? 'user'} — click to sign out`}
-                className="min-h-[40px] px-3 rounded-md bg-light-on-primary/15 hover:bg-coral-red-dark text-light-on-primary font-label text-label-sm whitespace-nowrap shrink-0 inline-flex items-center gap-2 transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary"
-              >
-                <span className="max-w-[110px] truncate hidden sm:inline">
-                  {user.displayName?.split(' ')[0] || 'Account'}
-                </span>
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  logout
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onSignIn}
-                disabled={authLoading}
-                className="min-h-[40px] px-3 rounded-md bg-light-on-primary text-coral-red-text hover:bg-coral-red-tint font-label text-label-sm whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-on-primary disabled:opacity-70"
-              >
-                <span>{authLoading ? 'Loading' : 'Sign In'}</span>
-              </button>
-            )}
+          {/* Right Install App button (auto-hides once installed) */}
+          <div className="flex items-center shrink-0">
+            <PWAInstallButton />
           </div>
         </div>
       </div>
